@@ -111,3 +111,40 @@
     animation: confetti 1.6s ease-out forwards;
   }
 }
+
+/* ── Leitura fácil (acessibilidade) ─────────────────────────────────────
+   Aumenta fonte, espaçamento e contraste sem quebrar o layout. Ativada
+   pelo botão "Leitura fácil" no menu e salva no aparelho.               */
+html.easy-read {
+  font-size: 18px;
+}
+html.easy-read body {
+  line-height: 1.75;
+  letter-spacing: 0.012em;
+}
+html.easy-read .text-muted-foreground {
+  color: hsl(222 32% 30%);
+}
+html.easy-read .text-\[11px\] {
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+html.easy-read .card-playful {
+  border-width: 2px;
+  box-shadow: 0 12px 34px -14px hsl(245 75% 40% / 0.35);
+}
+html.easy-read button,
+html.easy-read a {
+  min-height: 2.4rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

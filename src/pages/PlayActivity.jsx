@@ -14,6 +14,7 @@ import MemoryGame from '@/components/games/MemoryGame';
 import HangmanGame from '@/components/games/HangmanGame';
 import WordSearchGame from '@/components/games/WordSearchGame';
 import Celebration from '@/components/ui/Celebration';
+import { speakQuestion, stopSpeaking, speechSupported } from '@/lib/speech';
 
 const GAME_MODES = {
   jogo_memoria: MemoryGame,
@@ -75,6 +76,7 @@ const PlayActivity = () => {
   }, [activity, total]);
 
   const reset = () => {
+    stopSpeaking();
     setIndex(0);
     setAnswers([]);
     setRevealed(false);
@@ -98,7 +100,33 @@ const PlayActivity = () => {
     setRevealed(true);
   };
 
+  // Atalhos de teclado no quiz: 1–4 marcam a alternativa, Enter confirma/avança
+  useEffect(() => {
+    if (phase !== 'playing' || isGameMode || !question) return undefined;
+    if (question.type === 'correspondencia') return undefined;
+    const handler = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const n = Number(e.key);
+      const options = question.options || [];
+      if (!revealed && n >= 1 && n <= options.length) {
+        e.preventDefault();
+        selectAnswer(options[n - 1].id);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (revealed) nextQuestion();
+        else confirmQuestion();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, isGameMode, question, revealed, answers, index]);
+
+  useEffect(() => () => stopSpeaking(), []);
+
   const nextQuestion = () => {
+    stopSpeaking();
     setRevealed(false);
     if (index + 1 < total) {
       setIndex(index + 1);
@@ -265,7 +293,18 @@ const PlayActivity = () => {
       </div>
 
       <div className="card-playful p-6 sm:p-8 space-y-6">
-        <h2 className="font-heading text-xl font-bold">{question.statement}</h2>
+        <div className="flex items-start gap-3">
+          <h2 className="flex-1 font-heading text-xl font-bold">{question.statement}</h2>
+          {speechSupported() && !isCorresp && (
+            <button
+              onClick={() => speakQuestion(question)}
+              className="shrink-0 rounded-xl border-2 border-primary/30 bg-primary/5 px-3 py-2 text-xs font-bold text-primary hover:bg-primary/10"
+              aria-label="Ouvir a questão em voz alta"
+            >
+              🔊 Ouvir
+            </button>
+          )}
+        </div>
 
         {isCorresp ? (
           <MatchingQuestion question={question} selected={selected} onSelect={selectAnswer} revealed={revealed} disabled={revealed} />
@@ -302,16 +341,25 @@ const PlayActivity = () => {
           </div>
         )}
 
-        {revealed && question.explanation && (
-          <div className={cn(
-            'rounded-2xl p-4 text-sm border',
-            selected === question.correct_answer || (question.type === 'correspondencia' && isCorrCorrect(question, selected))
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : 'bg-amber-50 border-amber-200 text-amber-800',
-          )}>
-            💡 {question.explanation}
-          </div>
-        )}
+        {revealed && (() => {
+          const correctOpt = question.options?.find((o) => o.id === question.correct_answer);
+          const gotIt = selected === question.correct_answer || (question.type === 'correspondencia' && isCorrCorrect(question, selected));
+          return (
+            <div className={cn(
+              'rounded-2xl p-4 text-sm border space-y-1',
+              gotIt ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800',
+            )}>
+              {!gotIt && correctOpt && (
+                <p className="font-bold">❌ Quase! A resposta certa é: {correctOpt.text}</p>
+              )}
+              {question.explanation ? (
+                <p>💡 {question.explanation}</p>
+              ) : (
+                <p className="opacity-90">💡 Releia o enunciado e compare com a resposta certa — isso ajuda a fixar o conteúdo.</p>
+              )}
+            </div>
+          );
+        })()}
       </div>
 
       <div className="flex items-center justify-between">
@@ -322,11 +370,14 @@ const PlayActivity = () => {
           <Button onClick={nextQuestion}>{isLast ? 'Finalizar 🏁' : 'Próxima →'}</Button>
         )}
       </div>
+      <p className="text-center text-[11px] text-muted-foreground">
+        Atalhos: <b>1–4</b> marcam a alternativa • <b>Enter</b> confirma e avança
+      </p>
     </div>
   );
 };
 
-const MatchingQuestion = ({ question, selected, onSelect, revealed }) => {
+const MatchingQuestion = ({ question, onSelect, revealed }) => {
   const pairs = question.pairs || [];
   const [mapping, setMapping] = useState({});
   const apply = (idx, value) => {

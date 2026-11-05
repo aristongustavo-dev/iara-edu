@@ -9,6 +9,23 @@ Plataforma educacional digital (React + Vite). Aplicativo disponível em **vári
 | **Windows** | `distribuicao\IARA-EDU-windows-instalador.exe` (instalador) ou `IARA-EDU-windows-portable.exe` (sem instalar) | Executar o arquivo |
 | **Qualquer navegador (offline)** | PWA instalável — abre pela web e pode ser instalado na tela inicial | Abrir o link, tocar "Instalar" |
 
+## ✨ Novidades da versão 3
+
+- **🧠 Central de Estudos** (`/Study`): desafio do dia, treino por matéria e por série,
+  áudio das questões, atalhos `1–4`/`Enter`, dica e resposta certa após cada resposta,
+  revisão dos erros e progresso por matéria salvo no aparelho.
+- **🔎 Leitura fácil**: aumenta fonte, espaçamento e contraste em todo o app (menu
+  desktop e mobile). A preferência fica salva.
+- **🔊 Quizzes com voz**: atividades e desafios do Mundo 3D podem ser ouvidos; ao errar,
+  o app mostra a alternativa correta e uma dica de estudo.
+- **🗺️ Atalho na home do aluno**: card de destaque para a Central de Estudos no mapa e
+  no tour guiado.
+- **♿ Acessibilidade**: respeito a `prefers-reduced-motion`, feedback anunciado por
+  leitores de tela e alvos de toque maiores.
+
+Detalhes técnicos e as fontes de skills/MCP pesquisadas no GitHub estão em
+[`docs/SKILLS_E_MCP.md`](docs/SKILLS_E_MCP.md).
+
 ---
 
 ## 1. Link público permanente (rodar no celular agora)

@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/lib/AuthContext';
 import {
   Home, Map, Medal, User, LogOut, BookOpen, Trophy, LayoutDashboard,
   ClipboardList, Users, GraduationCap, CalendarCheck, FileBarChart2,
   Megaphone, Store, Sparkles, PieChart, Menu, X, HelpCircle,
-  Gamepad2,
+  Gamepad2, Brain, Type,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { MermaidLogo } from '@/components/ui/MermaidLogo';
@@ -17,6 +17,7 @@ const isAdminRole = (role) => role === 'admin' || role === 'direcao';
 const studentItems = [
   { to: '/', label: 'Meu Mundo', icon: Map },
   { to: '/Activities', label: 'Atividades', icon: BookOpen },
+  { to: '/Study', label: 'Central de Estudos', icon: Brain },
   { to: '/Farm', label: 'Fazenda', icon: Home },
   { to: '/FarmMissions', label: 'Missões', icon: Trophy },
   { to: '/FarmShop', label: 'Mercado', icon: Store },
@@ -65,10 +66,18 @@ const NavLink = ({ item, current, onClick }) => (
 const AppLayout = ({ children, currentPageName }) => {
   const { user, logout, character } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [easyRead, setEasyRead] = useState(() => {
+    try { return localStorage.getItem('iara_easy_read') === '1'; } catch (e) { return false; }
+  });
   const staff = isStaff(user?.role);
   const items = staff ? staffItems.filter((i) => !i.adminOnly || isAdminRole(user.role)) : studentItems;
   const currentLabel = items.find((i) => i.to === `/${currentPageName}` || (currentPageName === 'Home' && i.to === '/'))?.label;
   const mobileFavorites = items.slice(0, 5);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('easy-read', easyRead);
+    try { localStorage.setItem('iara_easy_read', easyRead ? '1' : '0'); } catch (e) { /* ignore */ }
+  }, [easyRead]);
 
   return (
     <div className="flex h-screen bg-secondary">
@@ -90,9 +99,20 @@ const AppLayout = ({ children, currentPageName }) => {
 
         <button
           onClick={() => window.dispatchEvent(new Event('iara:start-tour'))}
-          className="mb-3 flex items-center justify-center gap-2 text-sm font-bold text-primary bg-primary/10 hover:bg-primary/15 rounded-xl p-2.5 transition-colors"
+          className="mb-2 flex items-center justify-center gap-2 text-sm font-bold text-primary bg-primary/10 hover:bg-primary/15 rounded-xl p-2.5 transition-colors"
         >
           <HelpCircle size={16} /> Como usar o app
+        </button>
+
+        <button
+          onClick={() => setEasyRead((v) => !v)}
+          aria-pressed={easyRead}
+          className={cn(
+            'mb-3 flex items-center justify-center gap-2 text-sm font-bold rounded-xl p-2.5 transition-colors',
+            easyRead ? 'text-emerald-700 bg-emerald-100 hover:bg-emerald-200' : 'text-muted-foreground bg-muted hover:bg-muted/70',
+          )}
+        >
+          <Type size={16} /> Leitura fácil {easyRead ? 'ON' : 'OFF'}
         </button>
 
         <div className="mt-4 p-4 border-t border-border">
@@ -164,6 +184,16 @@ const AppLayout = ({ children, currentPageName }) => {
               </nav>
 
               <div className="p-4 border-t border-border">
+                <button
+                  onClick={() => setEasyRead((v) => !v)}
+                  aria-pressed={easyRead}
+                  className={cn(
+                    'mb-3 w-full flex items-center justify-center gap-2 text-sm font-bold rounded-xl p-2.5 transition-colors',
+                    easyRead ? 'text-emerald-700 bg-emerald-100' : 'text-muted-foreground bg-muted',
+                  )}
+                >
+                  <Type size={16} /> Leitura fácil {easyRead ? 'ON' : 'OFF'}
+                </button>
                 <div className="flex items-center gap-3 mb-3">
                   <Avatar character={character} role={user?.role} className="w-10 h-10 rounded-full text-xl" />
                   <div className="min-w-0">

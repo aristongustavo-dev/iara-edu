@@ -9,6 +9,7 @@ const stepCopy = (label) => {
   const copy = {
     'Início': 'Este é o seu ponto de partida. Aqui você vê o boas-vindas, seu nível e atalhos para o que é mais importante.',
     'Atividades': 'Encontre as atividades da sua série. Ao responder, você ganha XP, medalhas e milhos para a fazenda.',
+    'Central de Estudos': 'Treine no seu ritmo! Escolha a matéria ou o desafio do dia, use as teclas 1 a 4 para responder, ouça as questões e veja a explicação de cada resposta.',
     'A Fazendinha': 'Aqui você planta, espera crescer e colhe recompensas! Cada colheita soma XP e milhos 🌽.',
     'Loja': 'Compre sementes, animais, construções e decorações usando os milhos que você ganhou.',
     'Missões': 'Missões diárias: complete tarefas e resgate recompensas extras de milhos e XP.',
@@ -52,7 +53,7 @@ const TourGuide = () => {
     // Prioridade didática: uma ordem fixa interessante por perfil
     const priority = staff
       ? ['Início', 'Dashboard', 'Alunos', 'Turmas', 'Atividades', 'Gerenciar Atividades', 'Frequência', 'Relatórios', 'Painel']
-      : ['Início', 'Atividades', 'A Fazendinha', 'Loja', 'Missões', 'Conquistas', 'Meu Relatório', 'Meu Avatar'];
+      : ['Início', 'Atividades', 'Central de Estudos', 'A Fazendinha', 'Loja', 'Missões', 'Conquistas', 'Meu Relatório', 'Meu Avatar'];
     const ordered = priority.filter((name) => labels.includes(name));
     const rest = labels.filter((name) => !priority.includes(name));
     return ordered.concat(rest).slice(0, isAdmin ? 8 : 6).map((name) => ({

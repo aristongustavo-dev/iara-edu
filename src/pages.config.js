@@ -4,6 +4,7 @@ export const pagesConfig = {
     Home: null,
     Dashboard: null,
     Activities: null,
+    Study: null,
     PlayActivity: null,
     MyReport: null,
     Medals: null,

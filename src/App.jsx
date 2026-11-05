@@ -17,6 +17,7 @@ const GameWorld = lazy(() => import('@/game/GameWorld'));
 const Farm3D = lazy(() => import('@/game/Farm3D'));
 import Dashboard from '@/pages/Dashboard';
 import Activities from '@/pages/Activities';
+import StudyHub from '@/pages/StudyHub';
 import PlayActivity from '@/pages/PlayActivity';
 import MyReport from '@/pages/MyReport';
 import Medals from '@/pages/Medals';
@@ -100,6 +101,7 @@ const AuthenticatedApp = () => {
         <Route path="/painel-usuario" element={<AppLayout currentPageName="painel-usuario"><PainelUsuario /></AppLayout>} />
       <Route path="/Dashboard" element={<AppLayout currentPageName="Dashboard"><RequireRole level="admin"><Dashboard /></RequireRole></AppLayout>} />
       <Route path="/Activities" element={<AppLayout currentPageName="Activities"><Activities /></AppLayout>} />
+      <Route path="/Study" element={<AppLayout currentPageName="Study"><StudyHub /></AppLayout>} />
       <Route path="/PlayActivity" element={<AppLayout currentPageName="PlayActivity"><PlayActivity /></AppLayout>} />
       <Route path="/MyReport" element={<AppLayout currentPageName="MyReport"><MyReport /></AppLayout>} />
       <Route path="/Medals" element={<AppLayout currentPageName="Medals"><Medals /></AppLayout>} />

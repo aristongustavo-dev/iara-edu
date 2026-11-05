@@ -327,11 +327,31 @@ const WorldMap = () => {
         </svg>
       </div>
 
+      {/* Central de Estudos (destaque) */}
+      <button
+        onClick={() => navigate('/Study')}
+        className="w-full rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 text-white p-4 flex items-center gap-4 shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:scale-[0.99] transition-all text-left"
+      >
+        <span className="text-3xl">🧠</span>
+        <div className="flex-1 min-w-0">
+          <p className="font-heading font-bold text-base">Central de Estudos</p>
+          <p className="text-xs text-white/80">
+            Desafio do dia, questões da sua série, áudio e explicações — no seu ritmo
+          </p>
+        </div>
+        <span className="shrink-0 text-xs font-bold bg-white/20 rounded-lg px-3 py-1.5">Estudar →</span>
+      </button>
+
       {/* Quick Actions */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <button onClick={() => navigate('/Activities')} className="bg-card rounded-xl border border-border p-3 text-left hover:bg-muted transition-colors">
           <span className="text-xl">📝</span>
           <p className="text-xs font-bold text-foreground mt-1">Atividades</p>
+        </button>
+        <button onClick={() => navigate('/Study')} className="bg-card rounded-xl border border-border p-3 text-left hover:bg-muted transition-colors">
+          <span className="text-xl">🧠</span>
+          <p className="text-xs font-bold text-foreground mt-1">Central de Estudos</p>
+          <p className="text-[10px] text-muted-foreground">Treino rápido</p>
         </button>
         <button onClick={() => navigate('/Farm3D')} className="bg-card rounded-xl border border-border p-3 text-left hover:bg-muted transition-colors">
           <span className="text-xl">🌾</span>
