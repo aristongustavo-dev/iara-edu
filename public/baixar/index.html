@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IARA EDU — Acesso, download e logins de demonstração</title>
+<meta name="description" content="Abra o IARA EDU no navegador, instale no celular ou computador e entre com as contas de demonstração.">
+<meta name="theme-color" content="#7c3aed">
+<link rel="icon" href="/icons/icon-192.png">
+<style>
+  :root { --roxo:#6d28d9; --roxo2:#4f46e5; --tinta:#1f1535; --suave:#6b6380; --linha:#e7e2f3; --fundo:#f7f5fc; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--tinta); background:var(--fundo); line-height:1.5; }
+  header { background:linear-gradient(135deg,#7c3aed,#4f46e5 60%,#0ea5e9); color:#fff; padding:40px 20px 72px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:clamp(28px,6vw,42px); letter-spacing:.5px; }
+  header p { margin:0 auto; max-width:560px; opacity:.92; }
+  main { max-width:960px; margin:-48px auto 40px; padding:0 16px; display:grid; gap:18px; }
+  .card { background:#fff; border:1px solid var(--linha); border-radius:20px; padding:22px; box-shadow:0 10px 30px -18px rgba(76,29,149,.35); }
+  h2 { margin:0 0 12px; font-size:20px; }
+  .hero { display:grid; grid-template-columns:1fr auto; gap:22px; align-items:center; }
+  .qr { text-align:center; }
+  .qr img { width:190px; height:190px; border-radius:14px; border:1px solid var(--linha); }
+  .qr small { display:block; color:var(--suave); margin-top:6px; }
+  .link { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:10px 0 14px; }
+  .link code { font-size:17px; font-weight:700; color:var(--roxo); background:#f3eefe; padding:8px 12px; border-radius:10px; word-break:break-all; }
+  .btn { display:inline-flex; align-items:center; gap:8px; border:0; cursor:pointer; text-decoration:none; font-weight:700; font-size:15px; padding:12px 18px; border-radius:12px; color:#fff; background:linear-gradient(90deg,var(--roxo),var(--roxo2)); }
+  .btn.sec { background:#f3eefe; color:var(--roxo); }
+  .btn.peq { padding:8px 12px; font-size:13px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .opt { border:1px solid var(--linha); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:8px; }
+  .opt .ic { font-size:30px; }
+  .opt h3 { margin:0; font-size:16px; }
+  .opt p { margin:0; color:var(--suave); font-size:14px; flex:1; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--linha); }
+  th { color:var(--suave); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.4px; }
+  td code { background:#f3eefe; color:var(--roxo); padding:2px 6px; border-radius:6px; }
+  .tag { display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; background:#ede9fe; color:#5b21b6; }
+  .tag.prof { background:#e0f2fe; color:#075985; } .tag.dir { background:#fef3c7; color:#92400e; } .tag.pai { background:#dcfce7; color:#166534; }
+  .aviso { background:#f0fdf4; border:1px solid #bbf7d0; color:#14532d; border-radius:14px; padding:12px 14px; font-size:14px; }
+  ol { margin:0; padding-left:20px; } li { margin:4px 0; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  footer { text-align:center; color:var(--suave); font-size:13px; padding:0 16px 30px; }
+  @media (max-width:760px) { .hero, .two { grid-template-columns:1fr; } .grid3 { grid-template-columns:1fr; } .qr { order:-1; } th:nth-child(3), td:nth-child(3) { display:none; } }
+  @media print { header { padding:20px; } main { margin-top:10px; } .btn { display:none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>IARA EDU</h1>
+  <p>Plataforma gamificada de aprendizagem — Mundo 3D, estações do saber, pet, fazendinha e Central de Estudos.</p>
+</header>
+
+<main>
+  <section class="card hero">
+    <div>
+      <h2>🔗 Link para compartilhar</h2>
+      <div class="link">
+        <code id="link">https://iara-edu.vercel.app</code>
+        <button class="btn sec peq" onclick="copiar()" id="copiarBtn">Copiar</button>
+      </div>
+      <a class="btn" href="/acesso">🚀 Abrir o IARA EDU agora</a>
+      <p style="color:var(--suave);font-size:14px;margin:14px 0 0">Funciona em qualquer celular, tablet ou computador. Depois de aberto uma vez (ou instalado), o app <b>funciona também sem internet</b>.</p>
+    </div>
+    <div class="qr">
+      <img src="/baixar/qr-baixar.png" alt="QR code para iara-edu.vercel.app/baixar">
+      <small>Aponte a câmera do celular</small>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>📥 Baixar o aplicativo</h2>
+    <div class="grid3">
+      <div class="opt">
+        <div class="ic">🤖</div>
+        <h3>Android (APK)</h3>
+        <p>Celulares e tablets Android. Roda 100% offline. Ao instalar, permita “fontes desconhecidas”.</p>
+        <a class="btn peq" href="https://github.com/aristongustavo-dev/iara-edu/releases/latest/download/IARA-EDU-android.apk">Baixar APK</a>
+      </div>
+      <div class="opt">
+        <div class="ic">🪟</div>
+        <h3>Windows</h3>
+        <p>Instalador com atalho na área de trabalho, ou versão portátil que roda sem instalar. Funciona offline.</p>
+        <a class="btn peq" href="https://github.com/aristongustavo-dev/iara-edu/releases/latest/download/IARA-EDU-windows-instalador.exe">Baixar instalador</a>
+        <a class="btn sec peq" href="https://github.com/aristongustavo-dev/iara-edu/releases/latest/download/IARA-EDU-windows-portable.exe">Versão portátil</a>
+      </div>
+      <div class="opt">
+        <div class="ic">📱</div>
+        <h3>iPhone, iPad e outros (PWA)</h3>
+        <p>Abra o link no navegador e toque em <b>Instalar</b> (ou Compartilhar → “Adicionar à Tela de Início”). Fica offline depois de instalado.</p>
+        <a class="btn sec peq" href="/acesso">Abrir e instalar</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>👤 Logins de demonstração</h2>
+    <div class="aviso">✅ <b>Sem senha:</b> na tela de acesso basta tocar no perfil. Contas válidas para a apresentação (até <b>04/12/2026</b> e depois). Os alunos de demonstração <b>recomeçam do zero</b> a cada acesso: montam o avatar, adotam um pet e entram no Mundo 3D.</div>
+    <table style="margin-top:12px">
+      <thead><tr><th>Perfil</th><th>Nome</th><th>E-mail</th><th>O que mostrar</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag">Aluno</span></td><td>Joãozinho</td><td><code>joao@escola.com</code></td><td>Avatar → pet → Mundo 3D, estações, ponte</td></tr>
+        <tr><td><span class="tag">Aluno</span></td><td>Ana Beatriz</td><td><code>ana@escola.com</code></td><td>Central de Estudos, fazendinha</td></tr>
+        <tr><td><span class="tag">Aluno</span></td><td>Pedro Lucas</td><td><code>pedro@escola.com</code></td><td>Arena e missões</td></tr>
+        <tr><td><span class="tag prof">Professor</span></td><td>Professora Marina</td><td><code>marina@escola.com</code></td><td>Turmas, atividades, relatórios</td></tr>
+        <tr><td><span class="tag prof">Professor</span></td><td>Professor Carlos</td><td><code>carlos@escola.com</code></td><td>Português e História</td></tr>
+        <tr><td><span class="tag dir">Direção</span></td><td>Diretor Everaldo</td><td><code>diretor@escola.com</code></td><td>Painel geral, usuários, eventos</td></tr>
+        <tr><td><span class="tag pai">Responsável</span></td><td>Sr. Roberto</td><td><code>roberto@familia.com</code></td><td>Acompanhamento do filho</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="two">
+    <div class="card">
+      <h2>📶 Online e offline</h2>
+      <ol>
+        <li><b>Online:</b> contas e progresso sincronizam na nuvem entre aparelhos.</li>
+        <li><b>Offline:</b> APK, EXE e PWA instalado abrem sem internet; o progresso fica salvo no aparelho e sincroniza quando a internet voltar.</li>
+        <li>Para o PWA ficar offline, abra o link <b>uma vez com internet</b> antes da apresentação.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>🎤 Roteiro rápido da demonstração</h2>
+      <ol>
+        <li>Abra o link ou escaneie o QR code.</li>
+        <li>Toque em <b>Joãozinho</b> → monte o avatar → adote um pet.</li>
+        <li>Entre no <b>Mundo 3D</b>, fale com a IARA e faça uma <b>estação do saber</b>.</li>
+        <li>Saia e entre como <b>Professora Marina</b> para mostrar o painel.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>IARA EDU · <a href="/acesso">iara-edu.vercel.app</a> · QR code do app direto: <a href="/baixar/qr-app.png" download>baixar imagem</a> · QR desta página: <a href="/baixar/qr-baixar.png" download>baixar imagem</a></footer>
+
+<script>
+  function copiar() {
+    var t = document.getElementById('link').textContent;
+    var b = document.getElementById('copiarBtn');
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copiado!'; }, function () { b.textContent = 'Selecione e copie'; });
+    setTimeout(function () { b.textContent = 'Copiar'; }, 2000);
+  }
+</script>
+</body>
+</html>

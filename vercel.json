@@ -13,6 +13,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/baixar", "destination": "/baixar/index.html" },
     { "source": "/:path*", "destination": "/index.html" }
   ]
 }

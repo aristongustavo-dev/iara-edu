@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44Client } from '@/api/base44Client';
 import { getOrCreateCharacter, PROFESSIONS, AVATARS, AVATAR_COLORS } from '@/api/integrations';
+import { PETS, DEFAULT_PET_ID } from '@/game/pets';
 import { useAuth } from '@/lib/AuthContext';
 import { PageHeader } from '@/components/ui/feedback';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,8 @@ const CharacterCreation = () => {
   const [avatar, setAvatar] = useState('🦊');
   const [photo, setPhoto] = useState(null);
   const [color, setColor] = useState(AVATAR_COLORS[0]);
+  const [petId, setPetId] = useState(DEFAULT_PET_ID);
+  const [petName, setPetName] = useState('');
   const [saving, setSaving] = useState(false);
   const [busyPhoto, setBusyPhoto] = useState(false);
   const fileRef = useRef(null);
@@ -26,10 +29,13 @@ const CharacterCreation = () => {
     setAvatar(c.avatar_emoji || '🦊');
     setPhoto(c.avatar_photo || null);
     setColor(c.color || AVATAR_COLORS[0]);
+    setPetId(c.pet_id || DEFAULT_PET_ID);
+    setPetName(c.pet_name || '');
   }, [user.email]);
 
   const save = async () => {
     const prof = PROFESSIONS.find((p) => p.id === profession) || PROFESSIONS[0];
+    const pet = PETS.find((p) => p.id === petId) || PETS[0];
     setSaving(true);
     await base44Client.put('characters', character.id, {
       profession: prof.id,
@@ -37,9 +43,11 @@ const CharacterCreation = () => {
       avatar_emoji: avatar,
       avatar_photo: photo,
       color,
+      pet_id: pet.id,
+      pet_name: petName.trim() || pet.name,
     });
     setSaving(false);
-    toast.success('Avatar atualizado!', 'Seu personagem foi salvo com sucesso. 🌟');
+    toast.success('Avatar e pet atualizados!', 'Seu personagem foi salvo com sucesso. 🌟');
   };
 
   const pickPhoto = async (e) => {
@@ -73,6 +81,11 @@ const CharacterCreation = () => {
           <div className="text-center">
             <p className="text-2xl font-display font-bold">{user?.name}</p>
             <p className="text-muted-foreground">{PROFESSIONS.find((p) => p.id === profession)?.label || 'Aventureiro'}</p>
+            {PETS.find((p) => p.id === petId) && (
+              <p className="text-xs text-muted-foreground mt-1">
+                🐾 Pet: <b>{petName.trim() || PETS.find((p) => p.id === petId)?.name}</b>
+              </p>
+            )}
           </div>
           <div className="flex gap-3">
             <div className="rounded-2xl bg-primary/10 px-3 py-2 text-center">
@@ -89,7 +102,10 @@ const CharacterCreation = () => {
             </div>
           </div>
           <Button className="w-full" disabled={saving} onClick={save}>
-            {saving ? 'Salvando…' : 'Salvar avatar'}
+            {saving ? 'Salvando…' : 'Salvar avatar e pet'}
+          </Button>
+          <Button variant="outline" className="w-full" onClick={() => (window.location.href = '/World3D')}>
+            🌍 Entrar no Mundo 3D
           </Button>
         </div>
 
@@ -149,6 +165,42 @@ const CharacterCreation = () => {
             <p className="text-xs text-muted-foreground mt-3">
               São {AVATARS.length} mascotes para escolher! 🎉
             </p>
+          </section>
+
+          <section className="card-playful p-5">
+            <h3 className="font-heading font-bold text-lg mb-1">Adote seu pet 🐾</h3>
+            <p className="text-xs text-muted-foreground mb-4">
+              O pet escolhido aparece caminhando ao seu lado no Mundo 3D.
+            </p>
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-[260px] overflow-y-auto pr-1">
+              {PETS.map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => {
+                    setPetId(p.id);
+                    if (!petName.trim()) setPetName(p.name);
+                  }}
+                  className={cn(
+                    'flex flex-col items-center gap-0.5 rounded-2xl border-2 p-2 transition-all hover:-translate-y-0.5',
+                    petId === p.id ? 'border-primary bg-primary/10 shadow-md' : 'border-border',
+                  )}
+                >
+                  <span className="text-3xl">{p.emoji}</span>
+                  <span className="text-[11px] font-bold leading-tight text-center">{p.name}</span>
+                  <span className="text-[9px] text-muted-foreground">{p.power}</span>
+                </button>
+              ))}
+            </div>
+            <div className="mt-3">
+              <label htmlFor="pet-name-profile" className="text-xs font-bold text-muted-foreground">Nome do pet</label>
+              <input
+                id="pet-name-profile"
+                value={petName}
+                onChange={(e) => setPetName(e.target.value.slice(0, 18))}
+                placeholder={PETS.find((p) => p.id === petId)?.name || 'Ex.: Bolt'}
+                className="mt-1 w-full h-10 rounded-xl border border-border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+              />
+            </div>
           </section>
 
           <section className="card-playful p-5">

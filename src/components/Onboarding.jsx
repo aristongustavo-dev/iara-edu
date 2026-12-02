@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { useAuth } from '@/lib/AuthContext';
 import { Button } from '@/components/ui/button';
-import { PROFESSIONS } from '@/api/integrations';
+import { PROFESSIONS, getOrCreateCharacter } from '@/api/integrations';
+import { base44Client } from '@/api/base44Client';
+import { PETS, DEFAULT_PET_ID } from '@/game/pets';
 import { cn } from '@/lib/utils';
 
 const STEPS = [
   { id: 'welcome', title: 'Bem-vindo à Fazenda do Conhecimento!', emoji: '🏫' },
   { id: 'avatar', title: 'Escolha seu Avatar', emoji: '🎭' },
+  { id: 'pet', title: 'Adote seu Pet', emoji: '🐾' },
   { id: 'goal', title: 'Qual seu objetivo?', emoji: '🎯' },
   { id: 'profession', title: 'Qual profissão dos sonhos?', emoji: '💫' },
   { id: 'tour', title: 'Conheça seu mundo', emoji: '🗺️' },
@@ -33,23 +36,37 @@ const Onboarding = ({ onComplete }) => {
   const { user } = useAuth();
   const [step, setStep] = useState(0);
   const [selectedAvatar, setSelectedAvatar] = useState(null);
+  const [selectedPet, setSelectedPet] = useState(null);
   const [selectedGoal, setSelectedGoal] = useState(null);
   const [selectedProfession, setSelectedProfession] = useState(null);
 
   const current = STEPS[step];
   const progress = ((step + 1) / STEPS.length) * 100;
 
-  const next = () => {
+  const next = async () => {
     if (step < STEPS.length - 1) setStep(step + 1);
     else {
+      const pet = selectedPet || PETS.find((p) => p.id === DEFAULT_PET_ID);
+      const avatar = selectedAvatar?.emoji || '🦊';
       // Save selections and complete
       try {
         localStorage.setItem('iara_onboarding_done', '1');
-        if (selectedAvatar) localStorage.setItem('iara_onboarding_avatar', JSON.stringify(selectedAvatar));
+        localStorage.setItem('iara_onboarding_avatar', JSON.stringify(selectedAvatar || { emoji: avatar }));
+        localStorage.setItem('iara_onboarding_pet', pet.id);
         if (selectedGoal) localStorage.setItem('iara_onboarding_goal', selectedGoal);
         if (selectedProfession) localStorage.setItem('iara_onboarding_profession', selectedProfession);
       } catch (e) { /* ignore */ }
-      onComplete?.();
+      try {
+        const c = getOrCreateCharacter(user);
+        if (c) {
+          await base44Client.put('characters', c.id, {
+            avatar_emoji: avatar,
+            pet_id: pet.id,
+            pet_name: pet.name,
+          });
+        }
+      } catch (e) { /* sem personagem ainda */ }
+      onComplete?.({ avatar, petId: pet.id });
     }
   };
 
@@ -120,6 +137,32 @@ const Onboarding = ({ onComplete }) => {
                     <span className="text-xs font-bold text-foreground">{av.label}</span>
                   </button>
                 ))}
+              </div>
+            )}
+
+            {current.id === 'pet' && (
+              <div>
+                <p className="text-xs text-muted-foreground text-center mb-3">
+                  Seu pet caminha ao seu lado no Mundo 3D. Escolha o companheiro da sua aventura!
+                </p>
+                <div className="grid grid-cols-3 gap-2 max-h-[230px] overflow-y-auto pr-1">
+                  {PETS.map((p) => (
+                    <button
+                      key={p.id}
+                      onClick={() => setSelectedPet(p)}
+                      className={cn(
+                        'flex flex-col items-center p-2 rounded-2xl border-2 transition-all',
+                        (selectedPet?.id || DEFAULT_PET_ID) === p.id
+                          ? 'border-primary bg-primary/10 scale-105 shadow-lg'
+                          : 'border-border hover:border-primary/50 hover:bg-muted'
+                      )}
+                    >
+                      <span className="text-3xl mb-1">{p.emoji}</span>
+                      <span className="text-[11px] font-bold text-foreground">{p.name}</span>
+                      <span className="text-[9px] text-muted-foreground">{p.power}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
 

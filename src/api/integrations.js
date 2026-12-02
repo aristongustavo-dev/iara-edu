@@ -132,7 +132,7 @@ export const resetDemoProgress = (email) => {
   if (!email || !isDemoEmail(email)) return;
   db.get('users', { email }).forEach((u) =>
     db.update('users', u.id, {
-      xp: 0, level: 1, badges: [], total_activities: 0, total_correct: 0, streak_days: 0,
+      xp: 0, level: 1, badges: [], total_activities: 0, total_correct: 0, streak_days: 0, study_days: 0,
     }),
   );
   db.get('characters', { student_email: email }).forEach((c) => db.remove('characters', c.id));
@@ -141,9 +141,65 @@ export const resetDemoProgress = (email) => {
   (db.get('mission_progress') || []).filter((r) => r.email === email).forEach((r) => db.remove('mission_progress', r.id));
   try {
     localStorage.removeItem(`iara_voxel_world_${email}`);
+    localStorage.removeItem(`iara_study_stats_${email}`);
   } catch (e) {
     // ignore
   }
+};
+
+/**
+ * Recomeço do zero para qualquer aluno (não só contas demo).
+ * Zera experiência e progresso, mantém a conta e recria o personagem com
+ * visual padrão para o aluno escolher avatar e pet no fluxo de entrada.
+ */
+export const resetStudentProgress = (email) => {
+  const target = String(email || '').trim().toLowerCase();
+  if (!target) return false;
+  db.get('users', { email: target }).forEach((u) =>
+    db.update('users', u.id, {
+      xp: 0,
+      level: 1,
+      badges: [],
+      total_activities: 0,
+      total_correct: 0,
+      streak_days: 0,
+      study_days: 0,
+      last_login_date: null,
+    }),
+  );
+  db.get('characters', { student_email: target }).forEach((c) =>
+    db.update('characters', c.id, {
+      xp: 0,
+      level: 1,
+      coins: 0,
+      diamonds: 0,
+      stars: 0,
+      unlocked_cities: ['fazenda'],
+      unlocked_avatars: ['🦊'],
+      avatar_emoji: '🦊',
+      avatar_photo: null,
+      avatar_colors: null,
+      avatar_accessory: 'none',
+      pet_id: null,
+      pet_name: null,
+      color: AVATAR_COLORS[0],
+    }),
+  );
+  db.get('farms', { student_email: target }).forEach((f) => db.update('farms', f.id, { xp: 0, level: 1 }));
+  db.get('attempts', { student_email: target }).forEach((a) => db.remove('attempts', a.id));
+  (db.get('mission_progress') || []).filter((r) => r.email === target).forEach((r) => db.remove('mission_progress', r.id));
+  try {
+    localStorage.removeItem(`iara_voxel_world_${target}`);
+    localStorage.removeItem(`iara_study_stats_${target}`);
+    localStorage.removeItem('iara_onboarding_done');
+    localStorage.removeItem('iara_onboarding_avatar');
+    localStorage.removeItem('iara_onboarding_goal');
+    localStorage.removeItem('iara_onboarding_profession');
+    localStorage.removeItem('iara_onboarding_pet');
+  } catch (e) {
+    // ignore
+  }
+  return true;
 };
 
 export const getOrCreateCharacter = (student) => {
@@ -157,6 +213,10 @@ export const getOrCreateCharacter = (student) => {
     profession_label: PROFESSIONS.find((p) => p.id === 'cientista').label,
     avatar_emoji: '🦊',
     color: AVATAR_COLORS[0],
+    avatar_colors: null,
+    avatar_accessory: 'none',
+    pet_id: null,
+    pet_name: null,
     level: 1, xp: 0, coins: 0, diamonds: 0, stars: 0,
     unlocked_cities: ['fazenda'],
     unlocked_avatars: ['🦊'],

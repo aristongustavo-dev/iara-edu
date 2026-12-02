@@ -601,6 +601,8 @@ export const WILDLIFE_DEFS = {
 
 export const SHOP_SPOT = { x: 14, z: 6 };
 
+export const STUDIO_SPOT = { x: -4, z: 6 };
+
 export const LANDMARKS = [
   { label: 'Escola do Conhecimento', p: [0, -13], y: 6.8, c: '#5DADE2' },
   { label: 'Fazenda Matemática', p: [-12, 10], y: 5.5, c: '#27AE60' },
@@ -610,7 +612,7 @@ export const LANDMARKS = [
 ];
 
 export const NPC_DIALOGS = {
-  IARA: 'Ariston, temos um problema. A ponte para a Cidade da Matemática está quebrada! Responda Desafios Matemáticos para ganhar materiais e reconstruí-la. Vamos lá?',
+  IARA: '{nome}, temos um problema. A ponte para a Cidade da Matemática está quebrada! Responda Desafios Matemáticos para ganhar materiais e reconstruí-la. Vamos lá?',
   Professor: 'A matemática é a ponte entre o problema e a solução. Ganhe materiais respondendo questões!',
   Agricultor: 'Plante, colha e troque pela economia da fazenda. Os recursos da ponte também vêm dos estudos!',
   Mercador: 'Encontre moedas pelo mundo e troque na loja. Boa exploração!',
@@ -627,7 +629,8 @@ export const TUTORIAL_STEPS = [
   { title: 'Bem-vindo ao Mundo IARA!', body: 'Explore a Fazenda do Conhecimento em 3D. Este é o seu mundo de estudos e diversão.', icon: '🌍' },
   { title: 'Como andar', body: 'Use WASD (ou as setas) para andar, SHIFT para correr e ESPAÇO para pular. Arraste o mouse para girar a câmera.', icon: '🎮' },
   { title: 'Interaja com o mundo', body: 'Aproxime-se de personagens e estações e pressione E para conversar, aceitar desafios e comprar.', icon: '✋' },
-  { title: 'Complete as Estações do Saber', body: 'São 9 estações, uma para cada matéria da BNCC. Ganhe Pontos de Exploração e a medalha Enciclopédico!', icon: '🧠' },
+  { title: 'Complete as Estações do Saber', body: 'São 9 estações, uma para cada matéria da BNCC. Cada uma abre uma atividade com 5 questões, dicas, áudio e recompensas. Ganhe Pontos de Exploração e a medalha Enciclopédico!', icon: '🧠' },
+  { title: 'Seu avatar e seu pet', body: 'Pressione P (ou toque no botão do pet) para abrir o Estúdio do Explorador: mude cores, acessórios, avatar e adote o pet que caminha com você.', icon: '🐾' },
   { title: 'Sua fazenda no mundo', body: 'Animais e celeiros comprados na Fazendinha 2D aparecem aqui! Distribua sua vida pelo mundo.', icon: '🐄' },
   { title: 'Dica: o mapa', body: 'Pressione M para abrir o mapa. E o botão ❓ no topo traz este guia sempre que precisar.', icon: '🗺️' },
 ];

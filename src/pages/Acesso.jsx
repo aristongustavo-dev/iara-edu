@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { Lock, Mail, User, Rocket, LogIn } from 'lucide-react';
 
 const Acesso = () => {
-  const { login, registerStudentAccount, authError, clearAuthError } = useAuth();
+  const { login, startFresh, registerStudentAccount, authError, clearAuthError } = useAuth();
   const [mode, setMode] = useState('entrar');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,6 +22,14 @@ const Acesso = () => {
   const doLogin = (mail) => {
     if (!mail) return;
     login(mail.trim().toLowerCase(), password);
+  };
+
+  const doFreshStart = () => {
+    if (!email) return;
+    const ok = window.confirm(
+      'Recomeçar do zero?\n\nSua experiência (XP), medalhas, tentativas e o progresso do Mundo 3D serão apagados. Você vai montar o avatar, escolher um pet e entrar de novo no mundo 3D.',
+    );
+    if (ok) startFresh(email.trim().toLowerCase(), password);
   };
 
   const doRegister = () => {
@@ -49,6 +57,32 @@ const Acesso = () => {
           <MermaidLogo className="w-20 h-20 mx-auto rounded-3xl shadow-xl shadow-primary/30 mb-1" />
           <h1 className="text-4xl font-display font-bold text-foreground">IARA EDU</h1>
           <p className="text-muted-foreground">Aprender jogando é muito mais divertido! 🚜✨</p>
+        </div>
+
+        <div className="rounded-3xl bg-gradient-to-br from-violet-600 via-indigo-600 to-sky-500 p-5 text-white shadow-xl shadow-indigo-500/25">
+          <div className="flex items-start gap-3">
+            <span className="text-3xl">🐾</span>
+            <div className="flex-1">
+              <p className="font-display font-bold text-lg leading-tight">Comece do zero até o Mundo 3D</p>
+              <p className="text-xs text-white/85 mt-1">
+                Monte seu avatar, adote um pet e entre no mundo 3D para explorar, estudar e evoluir.
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-2 mt-3 text-center text-[10px] font-bold">
+            <div className="rounded-xl bg-white/15 py-2">🎭 Avatar</div>
+            <div className="rounded-xl bg-white/15 py-2">🐾 Pet</div>
+            <div className="rounded-xl bg-white/15 py-2">🌍 Mundo 3D</div>
+          </div>
+          <button
+            onClick={() => { switchMode('cadastro'); setEmail(''); clearAuthError(); }}
+            className="mt-3 w-full rounded-xl bg-white text-indigo-700 font-bold text-sm py-2.5 hover:bg-indigo-50 transition-colors"
+          >
+            🚀 Criar minha conta e começar
+          </button>
+          <p className="text-[10px] text-white/70 text-center mt-2">
+            Já tem conta? Entre abaixo e use “Entrar e recomeçar do zero”.
+          </p>
         </div>
 
         <div className="card-playful p-6 space-y-5">
@@ -106,6 +140,14 @@ const Acesso = () => {
               <Button type="submit" size="lg" className="w-full" disabled={!email}>
                 <LogIn size={16} /> Entrar
               </Button>
+              <button
+                type="button"
+                onClick={doFreshStart}
+                disabled={!email}
+                className="w-full rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/60 px-3 py-2.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50 transition-colors"
+              >
+                🔄 Entrar e recomeçar do zero (apaga o progresso)
+              </button>
               <p className="text-xs text-muted-foreground text-center">
                 💡 As contas de demonstração entram sem senha — basta tocar no perfil abaixo.
               </p>
@@ -169,10 +211,10 @@ const Acesso = () => {
                 </p>
               )}
               <Button size="lg" className="w-full" onClick={doRegister} disabled={!form.name || !form.email || !form.password || !form.confirm}>
-                <Rocket size={16} /> Criar minha conta e entrar
+                <Rocket size={16} /> Criar conta e montar meu avatar
               </Button>
               <p className="text-xs text-muted-foreground text-center">
-                Sua escola já pode ter um link próprio. Ao criar a conta, você entra automaticamente. 🎉
+                Depois de criar a conta você escolhe o avatar e o pet e entra no Mundo 3D. 🎉
               </p>
             </div>
           )}
@@ -197,12 +239,22 @@ const Acesso = () => {
                 <span className="flex-1 min-w-0">
                   <span className="block font-bold text-sm truncate">{u.name}</span>
                   <span className="block text-xs text-muted-foreground truncate">{u.email}</span>
+                  {u.role === 'aluno' && (
+                    <span className="block text-[10px] font-bold text-indigo-500">🔁 recomeça do zero no acesso</span>
+                  )}
                 </span>
                 <span className="text-xs font-bold text-muted-foreground shrink-0">{roleLabel(u.role)}</span>
               </button>
             ))}
           </div>
         </div>
+
+        <a
+          href="/baixar"
+          className="block text-center rounded-2xl border border-border bg-card p-3 text-sm font-bold text-primary hover:bg-primary/5 transition-colors"
+        >
+          📥 Baixar o app (Android, Windows) · QR code · logins de demonstração
+        </a>
       </div>
     </div>
   );

@@ -10,14 +10,17 @@ import { useAuth } from '@/lib/AuthContext';
 import { touchInput, setTouchInput } from './input';
 import { getOrCreateFarm, getFarmFor, plantCrop, harvestCrop, advanceFarmDay, grantSeeds } from '@/api/farm';
 import { CROPS, getOrCreateCharacter } from '@/api/integrations';
+import { base44Client } from '@/api/base44Client';
 import { avatarThemeFor } from './avatarTheme';
+import { petForCharacter, petNameFor } from './pets';
 import Wildlife from './Wildlife';
-import ChallengeModal from './ChallengeModal';
+import StationActivityModal from './StationActivityModal';
+import AvatarStudioModal from './AvatarStudioModal';
 import ShopModal from './ShopModal';
 import {
   RIVER, BRIDGE, MATERIALS, START_MATERIALS, CHALLENGE_REWARD_MATERIALS,
   QUESTIONS, SUBJECT_STATIONS, SUBJECT_QUESTIONS, ARENA_ROUNDS, CITY, ARENA, NPC_DIALOGS, LANDMARKS, poolForLevel,
-  SHOP_SPOT, TUTORIAL_STEPS, farmBuildingCells,
+  SHOP_SPOT, STUDIO_SPOT, TUTORIAL_STEPS, farmBuildingCells,
 } from './worldContent';
 
 const GRAVITY = -20;
@@ -661,6 +664,7 @@ function VoxelPlayer({
   const pants = avatar?.pants || '#2E3A4B';
   const skin = avatar?.skin || '#FFD5B4';
   const hair = avatar?.hair || '#2B2B2B';
+  const accessory = avatar?.accessory || 'none';
 
   useFrame((state, delta) => {
     if (!meshRef.current) return;
@@ -760,6 +764,88 @@ function VoxelPlayer({
         <boxGeometry args={[0.08, 0.1, 0.02]} />
         <meshStandardMaterial color="#2B2B2B" />
       </mesh>
+      {accessory === 'hat' && (
+        <>
+          <mesh position={[0, 0.95, 0]} castShadow>
+            <boxGeometry args={[0.78, 0.05, 0.62]} />
+            <meshStandardMaterial color="#8D6E63" />
+          </mesh>
+          <mesh position={[0, 1.03, 0]} castShadow>
+            <boxGeometry args={[0.46, 0.16, 0.44]} />
+            <meshStandardMaterial color="#6D4C41" />
+          </mesh>
+        </>
+      )}
+      {accessory === 'cap' && (
+        <>
+          <mesh position={[0, 0.96, 0]} castShadow>
+            <boxGeometry args={[0.56, 0.14, 0.46]} />
+            <meshStandardMaterial color="#4A90D9" />
+          </mesh>
+          <mesh position={[0, 0.92, 0.28]} castShadow>
+            <boxGeometry args={[0.48, 0.04, 0.2]} />
+            <meshStandardMaterial color="#2E6DA4" />
+          </mesh>
+        </>
+      )}
+      {accessory === 'crown' && (
+        <>
+          <mesh position={[0, 0.99, 0]}>
+            <boxGeometry args={[0.44, 0.12, 0.4]} />
+            <meshStandardMaterial color="#FFD700" emissive="#FFD700" emissiveIntensity={0.35} />
+          </mesh>
+          {[-0.16, 0, 0.16].map((x) => (
+            <mesh key={x} position={[x, 1.1, 0]}>
+              <boxGeometry args={[0.08, 0.14, 0.08]} />
+              <meshStandardMaterial color="#FFD700" emissive="#FFD700" emissiveIntensity={0.5} />
+            </mesh>
+          ))}
+        </>
+      )}
+      {accessory === 'glasses' && (
+        <>
+          <mesh position={[-0.11, 0.66, 0.235]}>
+            <boxGeometry args={[0.14, 0.11, 0.02]} />
+            <meshStandardMaterial color="#1F2937" />
+          </mesh>
+          <mesh position={[0.11, 0.66, 0.235]}>
+            <boxGeometry args={[0.14, 0.11, 0.02]} />
+            <meshStandardMaterial color="#1F2937" />
+          </mesh>
+          <mesh position={[0, 0.66, 0.235]}>
+            <boxGeometry args={[0.08, 0.02, 0.02]} />
+            <meshStandardMaterial color="#1F2937" />
+          </mesh>
+        </>
+      )}
+      {accessory === 'headphones' && (
+        <>
+          <mesh position={[0, 0.93, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <boxGeometry args={[0.06, 0.5, 0.06]} />
+            <meshStandardMaterial color="#7C3AED" />
+          </mesh>
+          <mesh position={[-0.29, 0.68, 0]}>
+            <boxGeometry args={[0.08, 0.18, 0.16]} />
+            <meshStandardMaterial color="#7C3AED" />
+          </mesh>
+          <mesh position={[0.29, 0.68, 0]}>
+            <boxGeometry args={[0.08, 0.18, 0.16]} />
+            <meshStandardMaterial color="#7C3AED" />
+          </mesh>
+        </>
+      )}
+      {accessory === 'backpack' && (
+        <>
+          <mesh position={[0, 0.18, -0.25]} castShadow>
+            <boxGeometry args={[0.42, 0.48, 0.2]} />
+            <meshStandardMaterial color="#E07B3A" />
+          </mesh>
+          <mesh position={[0, 0.05, -0.27]}>
+            <boxGeometry args={[0.3, 0.14, 0.16]} />
+            <meshStandardMaterial color="#B45309" />
+          </mesh>
+        </>
+      )}
     </group>
   );
 }
@@ -913,6 +999,195 @@ function ShopMarker() {
         <meshStandardMaterial color="#7A5230" />
       </mesh>
       <LabelSprite text="🛒 Loja do Explorador" color="#FFD700" position={[0, 2.4, 0]} />
+    </group>
+  );
+}
+
+function StudioMarker() {
+  const ref = useRef();
+  useFrame((state) => {
+    if (ref.current) {
+      ref.current.position.y = 1.55 + Math.sin(state.clock.elapsedTime * 2.4) * 0.12;
+      ref.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.9) * 0.18;
+    }
+  });
+  return (
+    <group ref={ref} position={[STUDIO_SPOT.x, 1, STUDIO_SPOT.z]}>
+      <mesh position={[0, 0.8, 0]} castShadow>
+        <boxGeometry args={[0.9, 1.2, 0.12]} />
+        <meshStandardMaterial color="#C4B5FD" emissive="#8B5CF6" emissiveIntensity={0.35} />
+      </mesh>
+      <mesh position={[0, 0.8, 0.07]}>
+        <boxGeometry args={[0.7, 1, 0.02]} />
+        <meshStandardMaterial color="#E0F2FE" emissive="#BAE6FD" emissiveIntensity={0.25} />
+      </mesh>
+      <mesh position={[0, 0.05, 0]} castShadow>
+        <boxGeometry args={[0.35, 0.7, 0.35]} />
+        <meshStandardMaterial color="#7A5230" />
+      </mesh>
+      <LabelSprite text="✨ Estúdio do Explorador" color="#C4B5FD" position={[0, 2.4, 0]} />
+    </group>
+  );
+}
+
+function PetBadge({ text }) {
+  const tex = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, 256, 64);
+    ctx.fillStyle = 'rgba(18,18,38,0.78)';
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(6, 8, 244, 48, 20) : ctx.rect(6, 8, 244, 48);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 30px "Segoe UI", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 128, 33);
+    const t = new THREE.CanvasTexture(canvas);
+    t.anisotropy = 4;
+    return t;
+  }, [text]);
+  return (
+    <sprite position={[0, 1.35, 0]} scale={[1.9, 0.48, 1]}>
+      <spriteMaterial map={tex} transparent depthWrite={false} />
+    </sprite>
+  );
+}
+
+function PetCompanion({ playerPosRef, pet, name }) {
+  const ref = useRef();
+  const target = useRef(new THREE.Vector3());
+  const hop = useRef(0);
+  const lastPlayer = useRef(new THREE.Vector3());
+
+  useFrame((state, delta) => {
+    const g = ref.current;
+    const p = playerPosRef?.current;
+    if (!g || !p || !pet) return;
+
+    const cam = worldShared.cam || { yaw: 0 };
+    const yaw = cam.yaw || 0;
+    const sy = Math.sin(yaw);
+    const cy = Math.cos(yaw);
+    // Fica do lado oposto da IARA, um pouco atrás do jogador.
+    target.current.set(
+      p.x + sy * 1.2 - cy * 2.2,
+      FEET_Y,
+      p.z + cy * 1.2 - sy * 2.2,
+    );
+    const k = Math.min(1, delta * 5);
+    g.position.x += (target.current.x - g.position.x) * k;
+    g.position.z += (target.current.z - g.position.z) * k;
+
+    const moved = Math.hypot(p.x - lastPlayer.current.x, p.z - lastPlayer.current.z);
+    lastPlayer.current.copy(p);
+    hop.current += delta * (moved > 0.01 ? 9 : 3);
+    const bob = Math.abs(Math.sin(hop.current)) * (moved > 0.01 ? 0.22 : 0.08);
+    g.position.y += (FEET_Y + bob - g.position.y) * Math.min(1, delta * 10);
+    g.rotation.y = Math.atan2(p.x - g.position.x, p.z - g.position.z);
+
+    if (g.userData.tail) {
+      g.userData.tail.rotation.z = Math.sin(state.clock.elapsedTime * 6) * 0.35;
+    }
+  });
+
+  if (!pet) return null;
+  const c = pet.colors;
+
+  return (
+    <group ref={ref} position={[playerPosRef?.current?.x ?? 0, FEET_Y, (playerPosRef?.current?.z ?? 8) - 2]}>
+      <group ref={(el) => { if (el) el.parent.userData.tail = el; }}>
+        <mesh position={[0, 0.1, -0.3]} rotation={[0.5, 0, 0]} castShadow>
+          <boxGeometry args={[0.12, 0.42, 0.12]} />
+          <meshStandardMaterial color={c.accent} />
+        </mesh>
+      </group>
+      <mesh position={[0, 0.22, 0]} castShadow>
+        <boxGeometry args={[0.44, 0.38, 0.5]} />
+        <meshStandardMaterial color={c.body} />
+      </mesh>
+      <mesh position={[0, 0.2, 0.22]}>
+        <boxGeometry args={[0.26, 0.24, 0.12]} />
+        <meshStandardMaterial color={c.belly} />
+      </mesh>
+      <mesh position={[0, 0.48, 0.22]} castShadow>
+        <boxGeometry args={[0.4, 0.36, 0.36]} />
+        <meshStandardMaterial color={c.body} />
+      </mesh>
+      <mesh position={[0, 0.4, 0.41]}>
+        <boxGeometry args={[0.2, 0.14, 0.06]} />
+        <meshStandardMaterial color={c.belly} />
+      </mesh>
+      <mesh position={[-0.1, 0.55, 0.41]}>
+        <boxGeometry args={[0.06, 0.07, 0.02]} />
+        <meshStandardMaterial color={c.eye} />
+      </mesh>
+      <mesh position={[0.1, 0.55, 0.41]}>
+        <boxGeometry args={[0.06, 0.07, 0.02]} />
+        <meshStandardMaterial color={c.eye} />
+      </mesh>
+      <mesh position={[0, 0.46, 0.44]}>
+        <boxGeometry args={[0.07, 0.06, 0.04]} />
+        <meshStandardMaterial color={c.accent} />
+      </mesh>
+
+      {(pet.shape === 'ears' || pet.shape === 'round-ears' || pet.shape === 'long-ears') && (
+        <>
+          <mesh position={[-0.13, pet.shape === 'long-ears' ? 0.78 : 0.68, 0.2]} castShadow>
+            <boxGeometry args={[0.1, pet.shape === 'long-ears' ? 0.36 : 0.2, 0.08]} />
+            <meshStandardMaterial color={pet.shape === 'round-ears' ? c.accent : c.body} />
+          </mesh>
+          <mesh position={[0.13, pet.shape === 'long-ears' ? 0.78 : 0.68, 0.2]} castShadow>
+            <boxGeometry args={[0.1, pet.shape === 'long-ears' ? 0.36 : 0.2, 0.08]} />
+            <meshStandardMaterial color={pet.shape === 'round-ears' ? c.accent : c.body} />
+          </mesh>
+        </>
+      )}
+
+      {(pet.shape === 'wings' || pet.shape === 'wings-tail') && (
+        <>
+          <mesh position={[-0.3, 0.28, 0]} rotation={[0, 0, 0.4]} castShadow>
+            <boxGeometry args={[0.06, 0.3, 0.34]} />
+            <meshStandardMaterial color={c.accent} />
+          </mesh>
+          <mesh position={[0.3, 0.28, 0]} rotation={[0, 0, -0.4]} castShadow>
+            <boxGeometry args={[0.06, 0.3, 0.34]} />
+            <meshStandardMaterial color={c.accent} />
+          </mesh>
+        </>
+      )}
+
+      {pet.shape === 'shell' && (
+        <mesh position={[0, 0.42, -0.05]} castShadow>
+          <boxGeometry args={[0.5, 0.2, 0.5]} />
+          <meshStandardMaterial color={c.accent} />
+        </mesh>
+      )}
+
+      {pet.shape === 'horn' && (
+        <mesh position={[0, 0.75, 0.26]} rotation={[0.25, 0, 0]} castShadow>
+          <coneGeometry args={[0.07, 0.26, 4]} />
+          <meshStandardMaterial color={c.accent} emissive={c.accent} emissiveIntensity={0.4} />
+        </mesh>
+      )}
+
+      {pet.shape === 'gills' && (
+        <>
+          <mesh position={[-0.26, 0.52, 0.08]} rotation={[0, 0, 0.6]}>
+            <boxGeometry args={[0.06, 0.22, 0.06]} />
+            <meshStandardMaterial color={c.accent} />
+          </mesh>
+          <mesh position={[0.26, 0.52, 0.08]} rotation={[0, 0, -0.6]}>
+            <boxGeometry args={[0.06, 0.22, 0.06]} />
+            <meshStandardMaterial color={c.accent} />
+          </mesh>
+        </>
+      )}
+
+      <PetBadge text={`${pet.emoji} ${name || pet.name}`} />
     </group>
   );
 }
@@ -1079,7 +1354,7 @@ function IaraCompanion({ playerPosRef, hasReward }) {
   );
 }
 
-function GameScene({ playerPosRef, placed, crops, mode, seedColor, onCollect, progress, avatar, iaraGuide, spawnPos, farm }) {
+function GameScene({ playerPosRef, placed, crops, mode, seedColor, onCollect, progress, avatar, pet, petName, iaraGuide, spawnPos, farm }) {
   const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
@@ -1145,6 +1420,7 @@ function GameScene({ playerPosRef, placed, crops, mode, seedColor, onCollect, pr
       <CropLayer crops={Object.values(crops)} now={now} />
 
       {iaraGuide && <IaraCompanion playerPosRef={playerPosRef} hasReward={!progress?.iaraRewardClaimed} />}
+      {pet && <PetCompanion playerPosRef={playerPosRef} pet={pet} name={petName} />}
       {NPCS.filter((n) => !iaraGuide || n.label !== 'IARA').map((n) => (
         <VoxelNPC key={n.label} position={[n.p[0], n.p[1]]} color={n.c} />
       ))}
@@ -1154,6 +1430,7 @@ function GameScene({ playerPosRef, placed, crops, mode, seedColor, onCollect, pr
       <Wildlife farm={farm} />
       <StationMarkers stations={SUBJECT_STATIONS} />
       <ShopMarker />
+      <StudioMarker />
 
       <Ghost />
 
@@ -1743,6 +2020,9 @@ const GameWorld = ({ onClose, seedColor }) => {
   const [slot, setSlot] = useState(0);
 
   const avatar = useMemo(() => avatarThemeFor(character, user?.email || 'iara'), [character, user]);
+  const pet = useMemo(() => petForCharacter(character), [character]);
+  const petName = useMemo(() => petNameFor(character), [character]);
+  const [stationRun, setStationRun] = useState(0);
 
   const [placed, setPlaced] = useState(saved.placed);
   const [crops, setCrops] = useState(saved.crops);
@@ -1869,6 +2149,21 @@ const GameWorld = ({ onClose, seedColor }) => {
     pushToast(`${label} +${r.xpGain || 0} XP +${r.coinGain || 0} 🪙`);
   };
 
+  const saveCharacter = async (patch) => {
+    if (!character) {
+      pushToast('Entre com uma conta de aluno para salvar seu visual.');
+      return;
+    }
+    try {
+      const updated = await base44Client.put('characters', character.id, patch);
+      setCharacter(updated);
+      pushToast(patch.pet_id ? '🐾 Avatar e pet atualizados!' : '✨ Avatar atualizado!');
+      setModal(null);
+    } catch (e) {
+      pushToast('Não foi possível salvar agora. Tente de novo.');
+    }
+  };
+
   const grantChallenge = () => {
     if (userEmail) applyAward('✅ Desafio:', awardReward(userEmail, 'QUESTION_CORRECT'));
     setMaterials((m) => ({
@@ -1886,23 +2181,28 @@ const GameWorld = ({ onClose, seedColor }) => {
     pushToast(`💎 +${pts} Pontos de Exploração!`);
   };
 
-  const finishStationChallenge = (station, correctCount) => {
-    if (station && correctCount >= 3) {
-      const subs = { ...(story.subjects || {}), [station.id]: true };
-      const doneCount = Object.values(subs).filter(Boolean).length;
-      pushToast(`✅ Estação de ${station.subject} concluída! 💎`);
-      if (doneCount >= SUBJECT_STATIONS.length && !story.enciclopedico) {
-        pushToast('🏅 MEDALHA ENCICLOPÉDICO! Você domina as 9 matérias da BNCC!');
-        if (userEmail) {
-          const r = awardReward(userEmail, 'MISSION_COMPLETE');
-          setXp((p) => p + (r?.xpGain || 0));
-          setCoins((p) => p + (r?.coinGain || 0));
-        }
-        setStory((s) => ({ ...s, subjects: subs, enciclopedico: true }));
-      } else {
-        setStory((s) => ({ ...s, subjects: subs }));
+  const recordStationResult = (station, correctCount, totalCount = 5) => {
+    const total = totalCount || 5;
+    if (!station || correctCount / total < 0.6) return false;
+    const subs = { ...(story.subjects || {}), [station.id]: true };
+    const doneCount = Object.values(subs).filter(Boolean).length;
+    pushToast(`✅ Estação de ${station.subject} concluída! 💎`);
+    if (doneCount >= SUBJECT_STATIONS.length && !story.enciclopedico) {
+      pushToast('🏅 MEDALHA ENCICLOPÉDICO! Você domina as 9 matérias da BNCC!');
+      if (userEmail) {
+        const r = awardReward(userEmail, 'MISSION_COMPLETE');
+        setXp((p) => p + (r?.xpGain || 0));
+        setCoins((p) => p + (r?.coinGain || 0));
       }
+      setStory((s) => ({ ...s, subjects: subs, enciclopedico: true }));
+    } else {
+      setStory((s) => ({ ...s, subjects: subs }));
     }
+    return true;
+  };
+
+  const finishStationChallenge = (station, correctCount, totalCount = 5) => {
+    recordStationResult(station, correctCount, totalCount);
     setModal(null);
   };
 
@@ -2064,6 +2364,7 @@ const GameWorld = ({ onClose, seedColor }) => {
     const targets = realTargets.concat([
       { x: WORKSITE.x, z: WORKSITE.z, kind: 'site', label: WORKSITE.label },
       { x: SHOP_SPOT.x, z: SHOP_SPOT.z, kind: 'shop', label: 'Loja do Explorador' },
+      { x: STUDIO_SPOT.x, z: STUDIO_SPOT.z, kind: 'studio', label: 'Estúdio do Explorador' },
     ]).concat(SUBJECT_STATIONS.map((s) => ({ x: s.p[0], z: s.p[1], kind: 'station', label: s.label, station: s })));
     let best = null;
     let bestD = 3.6 * 3.6;
@@ -2088,7 +2389,9 @@ const GameWorld = ({ onClose, seedColor }) => {
       return;
     }
     if (best.kind === 'shop') { setModal({ type: 'shop' }); return; }
+    if (best.kind === 'studio') { setModal({ type: 'studio' }); return; }
     if (best.kind === 'station') {
+      setStationRun(0);
       setModal({ type: 'challenge', station: best.station, title: best.station.label });
       return;
     }
@@ -2128,6 +2431,7 @@ const GameWorld = ({ onClose, seedColor }) => {
       if (code === 'KeyE') { e.preventDefault(); handleInteractRef.current(); return; }
       if (code === 'Tab') { e.preventDefault(); setModal({ type: 'inventory' }); return; }
       if (code === 'KeyM') { e.preventDefault(); setModal({ type: 'map' }); return; }
+      if (code === 'KeyP') { e.preventDefault(); setModal({ type: 'studio' }); return; }
       if (code === 'KeyQ') {
         e.preventDefault();
         setPage((p) => (p === 0 ? 1 : 0));
@@ -2153,17 +2457,19 @@ const GameWorld = ({ onClose, seedColor }) => {
     [farm]
   );
 
+  const stationId = modal?.type === 'challenge' ? (modal.station?.id || null) : null;
+
   const challengeQuestions = useMemo(
     () => (modal?.type === 'challenge' && !modal.station ? shufflePick(poolForLevel(QUESTIONS, user?.grade_level), 3) : null),
     [modal?.type === 'challenge' && !modal.station]
   );
   const stationQuestions = useMemo(
     () => {
-      if (!(modal?.type === 'challenge' && modal.station)) return null;
-      const pool = poolForLevel(SUBJECT_QUESTIONS[modal.station.id] || QUESTIONS, user?.grade_level);
-      return shufflePick(pool, 3);
+      if (!stationId) return null;
+      const pool = poolForLevel(SUBJECT_QUESTIONS[stationId] || QUESTIONS, user?.grade_level);
+      return shufflePick(pool, 5);
     },
-    [modal?.type === 'challenge' && modal.station?.id]
+    [stationId, stationRun, user?.grade_level]
   );
 
   const renderModal = () => {
@@ -2172,7 +2478,8 @@ const GameWorld = ({ onClose, seedColor }) => {
         const npc = dialogNpc;
         const text = npc?.label === 'IARA' && story.planks.every(Boolean)
           ? 'Incrível! A ponte está reconstruída. A Cidade da Matemática agora está aberta para você! 🎉'
-          : (NPC_DIALOGS[npc?.label] || 'Olá! Explore a Fazenda do Conhecimento.');
+          : (NPC_DIALOGS[npc?.label] || 'Olá! Explore a Fazenda do Conhecimento.')
+              .replace('{nome}', String(user?.name || 'Explorador').split(' ')[0]);
         const isIara = npc?.label === 'IARA';
         const action = isIara
           ? (story.iaraRewardClaimed
@@ -2201,12 +2508,20 @@ const GameWorld = ({ onClose, seedColor }) => {
         const station = modal.station;
         if (station) {
           return (
-            <ChallengeModal
+            <StationActivityModal
+              key={`${station.id}-${stationRun}`}
               subject={station}
               questions={stationQuestions || []}
               points={story.points}
               onCorrect={() => grantStationCorrect(station)}
-              onDone={(correct) => finishStationChallenge(station, correct)}
+              onDone={(correct, meta) => {
+                if (meta?.retry) {
+                  recordStationResult(station, correct, (stationQuestions || []).length || 5);
+                  setStationRun((r) => r + 1);
+                  return;
+                }
+                finishStationChallenge(station, correct, (stationQuestions || []).length || 5);
+              }}
             />
           );
         }
@@ -2225,6 +2540,8 @@ const GameWorld = ({ onClose, seedColor }) => {
           />
         );
       }
+      case 'studio':
+        return <AvatarStudioModal character={character} onSave={saveCharacter} onClose={() => setModal(null)} />;
       case 'shop':
         return <ShopModal points={story.points} onRedeem={doRedeem} onClose={() => setModal(null)} />;
       case 'tutorial':
@@ -2296,6 +2613,15 @@ const GameWorld = ({ onClose, seedColor }) => {
           💎 {story.points || 0}
         </div>
         <button
+          onClick={() => setModal({ type: 'studio' })}
+          className="bg-black/50 hover:bg-violet-600/80 text-white px-3 py-2 rounded-xl font-bold text-xs backdrop-blur-sm transition-colors flex items-center gap-1"
+          title="Melhorar avatar e pet (P)"
+        >
+          <span>{pet ? pet.emoji : '🐾'}</span>
+          <span className="hidden sm:inline">{pet ? (petName || pet.name) : 'Ter um pet'}</span>
+          <span>✨</span>
+        </button>
+        <button
           onClick={() => setModal({ type: 'tutorial' })}
           className="bg-black/50 hover:bg-black/70 text-white w-9 h-9 rounded-xl font-bold backdrop-blur-sm transition-colors"
           title="Guia rápido"
@@ -2325,7 +2651,8 @@ const GameWorld = ({ onClose, seedColor }) => {
         <p className="mt-1">
           <kbd className="bg-white/20 px-1 rounded">F</kbd> Colocar/Plantar · <kbd className="bg-white/20 px-1 rounded">R</kbd> Remover ·{' '}
           <kbd className="bg-white/20 px-1 rounded">E</kbd> Colher/Interagir · <kbd className="bg-white/20 px-1 rounded">Q</kbd> Página ·{' '}
-          <kbd className="bg-white/20 px-1 rounded">TAB</kbd> Inventário · <kbd className="bg-white/20 px-1 rounded">M</kbd> Mapa
+          <kbd className="bg-white/20 px-1 rounded">TAB</kbd> Inventário · <kbd className="bg-white/20 px-1 rounded">M</kbd> Mapa ·{' '}
+          <kbd className="bg-white/20 px-1 rounded">P</kbd> Avatar/Pet
         </p>
       </div>
 
@@ -2392,6 +2719,8 @@ const GameWorld = ({ onClose, seedColor }) => {
             mode={page === 0 ? 'build' : 'plant'}
             seedColor={seedColor || user?.email}
             avatar={avatar}
+            pet={pet}
+            petName={petName}
             iaraGuide={loaded && story.iaraDialogSeen}
             spawnPos={spawnPos}
             onCollect={handleCollect}

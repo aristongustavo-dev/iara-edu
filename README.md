@@ -9,6 +9,22 @@ Plataforma educacional digital (React + Vite). Aplicativo disponível em **vári
 | **Windows** | `distribuicao\IARA-EDU-windows-instalador.exe` (instalador) ou `IARA-EDU-windows-portable.exe` (sem instalar) | Executar o arquivo |
 | **Qualquer navegador (offline)** | PWA instalável — abre pela web e pode ser instalado na tela inicial | Abrir o link, tocar "Instalar" |
 
+## 📥 Página de acesso e download: https://iara-edu.vercel.app/baixar
+
+Link para compartilhar, QR code, downloads (APK Android, instalador/portátil Windows,
+PWA) e a lista de logins de demonstração (sem senha). Os QR codes também ficam em
+`distribuicao\IARA-EDU-qr-baixar.png` (página de download) e `IARA-EDU-qr-app.png` (app direto).
+Os instaláveis são publicados em GitHub Releases (`releases/latest/download/...`).
+
+## ✨ Novidades da versão 3.1
+
+- **🐾 Começar do zero até o Mundo 3D** (`/Comecar`): avatar → pet → Mundo 3D. Alunos
+  novos e contas demo entram por esse fluxo; qualquer aluno pode “Entrar e recomeçar do zero”.
+- **🐲 Pets** que acompanham o aluno no mundo 3D (12 opções, com nome personalizado).
+- **🎭 Estúdio do Avatar** no mundo 3D para melhorar cores e acessórios.
+- **🧠 Atividades dentro das Estações do Saber** (5 questões por rodada, estrelas, dica,
+  áudio; acertar 3 de 5 conclui a estação).
+
 ## ✨ Novidades da versão 3
 
 - **🧠 Central de Estudos** (`/Study`): desafio do dia, treino por matéria e por série,

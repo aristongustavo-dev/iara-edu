@@ -40,6 +40,7 @@ import PainelUsuario from '@/pages/PainelUsuario';
 import Users from '@/pages/Users';
 import Mural from '@/pages/Mural';
 import Acesso from '@/pages/Acesso';
+import Comecar from '@/pages/Comecar';
 import RequireRole from '@/components/RequireRole';
 import InstallBanner from '@/components/InstallBanner';
 
@@ -54,7 +55,7 @@ const AuthenticatedApp = () => {
   // Check if onboarding needed (students only, first time)
   useEffect(() => {
     if (!isAuthenticated || !user || user.role !== 'aluno') return;
-    const gameRoutes = ['/World3D', '/Farm3D', '/GameMap'];
+    const gameRoutes = ['/World3D', '/Farm3D', '/GameMap', '/Comecar'];
     if (gameRoutes.some((r) => location.pathname.startsWith(r))) return;
     try {
       if (!localStorage.getItem('iara_onboarding_done')) {
@@ -97,6 +98,7 @@ const AuthenticatedApp = () => {
           {user?.role === 'aluno' ? <WorldMap /> : <Home />}
         </AppLayout>} />
         <Route path="/acesso" element={<Acesso />} />
+        <Route path="/Comecar" element={<Comecar />} />
         <Route path="/WorldMap" element={<AppLayout currentPageName="WorldMap"><WorldMap /></AppLayout>} />
         <Route path="/painel-usuario" element={<AppLayout currentPageName="painel-usuario"><PainelUsuario /></AppLayout>} />
       <Route path="/Dashboard" element={<AppLayout currentPageName="Dashboard"><RequireRole level="admin"><Dashboard /></RequireRole></AppLayout>} />
