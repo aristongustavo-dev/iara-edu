@@ -20,16 +20,15 @@ desenvolvimento.
 
 ## MCPs configurados
 
-Arquivo: `opencode.json` (formato V2, servidores em `mcp.servers`).
+Arquivo: `opencode.json` (servidores direto em `mcp`, formato aceito pelo OpenCode 1.19+;
+o antigo `mcp.servers` é ignorado e o `opencode mcp list` mostrava "No MCP servers configured").
 
 ```json
 {
   "mcp": {
-    "servers": {
-      "context7": { "type": "remote", "url": "https://mcp.context7.com/mcp", "oauth": false },
-      "playwright": { "type": "local", "command": ["npx", "-y", "@playwright/mcp@latest"] },
-      "sequential-thinking": { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"] }
-    }
+    "context7": { "type": "remote", "url": "https://mcp.context7.com/mcp", "oauth": false, "enabled": true },
+    "playwright": { "type": "local", "command": ["npx", "-y", "@playwright/mcp@latest"], "enabled": true },
+    "sequential-thinking": { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"], "enabled": true }
   }
 }
 ```
